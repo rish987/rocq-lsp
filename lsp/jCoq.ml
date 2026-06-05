@@ -92,6 +92,14 @@ module Ast = struct
     |> Result.map Coq.Ast.of_coq
 end
 
+(* rocq2lean fork: internalized term (glob_constr) serialization *)
+module Glob = struct
+  type t = Serlib.Ser_glob_term.glob_constr
+
+  let to_yojson = Serlib.Ser_glob_term.glob_constr_to_yojson
+  let of_yojson = Serlib.Ser_glob_term.glob_constr_of_yojson
+end
+
 module State = struct
   module Proof = struct
     module Program = struct

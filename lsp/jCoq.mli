@@ -25,6 +25,11 @@ module Ast : sig
   type t = Coq.Ast.t [@@deriving yojson]
 end
 
+(* rocq2lean fork: internalized term (glob_constr) serialization *)
+module Glob : sig
+  type t = Serlib.Ser_glob_term.glob_constr [@@deriving yojson]
+end
+
 module State : sig
   module Proof : sig
     module Program : sig

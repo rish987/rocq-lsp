@@ -213,6 +213,18 @@ val ast :
 val ast_at_pos :
   doc:Fleche.Doc.t -> point:int * int -> unit -> Coq.Ast.t option R.t
 
+(** [intern ~st ~text] parses [text] as a term and internalizes it at state
+    [st], returning the resolved [glob_constr] (notations expanded to heads,
+    names resolved to global refs, scopes resolved; source locations
+    preserved). *)
+val intern :
+     token:Coq.Limits.Token.t
+  -> st:State.t
+  -> text:string
+  -> as_type:bool
+  -> unit
+  -> Coq.Intern.t option Run_result.t R.t
+
 module Proof_info : sig
   type t =
     { name : string  (** The name of the current proof *)

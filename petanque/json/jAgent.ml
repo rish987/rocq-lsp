@@ -47,6 +47,10 @@ module Ast = struct
   type t = Lsp.JCoq.Ast.t [@@deriving yojson]
 end
 
+module Glob = struct
+  type t = Lsp.JCoq.Glob.t [@@deriving yojson]
+end
+
 module Lang = Lsp.JLang
 
 module Premise = struct
