@@ -225,6 +225,18 @@ val intern :
   -> unit
   -> Coq.Intern.t option Run_result.t R.t
 
+(** [elaborate ~st ~text ~as_type] interns and pretypes [text] at state [st],
+    returning [(sort, pretty-printed elaborated term)]. The sort
+    (["Prop"]/["Set"]/["Type"]/[""]) answers "is this a proposition?"; the
+    printed term carries inferred binder types. *)
+val elaborate :
+     token:Coq.Limits.Token.t
+  -> st:State.t
+  -> text:string
+  -> as_type:bool
+  -> unit
+  -> (string * string) Run_result.t R.t
+
 module Proof_info : sig
   type t =
     { name : string  (** The name of the current proof *)

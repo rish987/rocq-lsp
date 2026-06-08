@@ -509,6 +509,44 @@ module PetIntern = struct
   end
 end
 
+(* elaborate RPC (rocq2lean fork): (sort, pretty-printed elaborated type) *)
+module PetElaborate = struct
+  let method_ = "petanque/elaborate"
+
+  module Params = struct
+    type t =
+      { st : int
+      ; text : string
+      ; as_type : bool [@default true]
+      }
+    [@@deriving yojson]
+  end
+
+  module Response = struct
+    type t = (string * string) Run_result.t [@@deriving yojson]
+  end
+
+  module Handler = struct
+    module Params = struct
+      type t =
+        { st : State.t
+        ; text : string
+        ; as_type : bool [@default true]
+        }
+      [@@deriving yojson]
+    end
+
+    module Response = struct
+      type t = (string * string) Run_result.t [@@deriving yojson]
+    end
+
+    let handler =
+      HType.Immediate
+        (fun ~token { Params.st; text; as_type } ->
+          Agent.elaborate ~token ~st ~text ~as_type ())
+  end
+end
+
 (* ast_at_pos RPC *)
 module AstAtPos = struct
   let method_ = "petanque/ast_at_pos"

@@ -19,3 +19,15 @@ val of_string :
   -> as_type:bool
   -> string
   -> (t, Loc.t) Protect.E.t
+
+(** [elaborate ~st ~as_type text] interns *and* pretypes [text] in state [st],
+    returning [(sort, pp)]: the sort of the elaborated type
+    (["Prop"]/["Set"]/["Type"], or [""] when [as_type] is false or the sort is
+    undeterminable) and the pretty-printed elaborated term (inferred binder
+    types filled in). *)
+val elaborate :
+     token:Limits.Token.t
+  -> st:State.t
+  -> as_type:bool
+  -> string
+  -> (string * string, Loc.t) Protect.E.t

@@ -404,6 +404,12 @@ let intern ~token ~st ~text ~as_type () : Coq.Intern.t option Run_result.t R.t =
    simple_run_result (Some gc))
   |> protect_to_result
 
+let elaborate ~token ~st ~text ~as_type () : (string * string) Run_result.t R.t =
+  (let open Coq.Protect.E.O in
+   let+ sp = Coq.Intern.elaborate ~token ~st ~as_type text in
+   simple_run_result sp)
+  |> protect_to_result
+
 let ast_at_pos ~doc ~point () =
   match Fleche.Info.(LC.node ~doc ~point Exact) with
   | Some { Fleche.Doc.Node.ast; _ } ->
