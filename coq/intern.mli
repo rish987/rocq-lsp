@@ -21,10 +21,11 @@ val of_string :
   -> (t, Loc.t) Protect.E.t
 
 (** [elaborate ~st ~as_type text] interns *and* pretypes [text] in state [st],
-    returning [(sort, pp)]: the sort of the elaborated type
-    (["Prop"]/["Set"]/["Type"], or [""] when [as_type] is false or the sort is
-    undeterminable) and the pretty-printed elaborated term (inferred binder
-    types filled in). *)
+    returning [(sort, type_pp)]: the sort of the elaborated term-as-type
+    (["Prop"]/["Set"]/["Type"], or [""] when [as_type] is false or
+    undeterminable), and the pretty-printed *type* of the elaborated term.
+    For a name ([as_type:false]) the latter is its full inferred signature
+    (binder types filled), used for binder recovery. *)
 val elaborate :
      token:Limits.Token.t
   -> st:State.t

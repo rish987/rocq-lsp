@@ -21,11 +21,13 @@ let of_string ~token ~st ~as_type text =
   State.in_state ~token ~st ~f:(intern_in_env ~as_type) text
 
 (* Intern *and* pretype (type inference): resolves notations/names/scopes AND
-   fills inferred holes (untyped binders, implicit args). Returns the sort of
-   the elaborated type ("Prop"/"Set"/"Type", or "" when [as_type] is false /
-   undeterminable) and the pretty-printed elaborated term. The sort answers
-   "is this statement a proposition?"; the printed form carries the inferred
-   binder types. *)
+   fills inferred holes (untyped binders, implicit args). Returns:
+   - [sort]: the sort of the elaborated TERM-as-type ("Prop"/"Set"/"Type", or
+     "" when [as_type] is false / undeterminable) -- answers "is this a
+     proposition?";
+   - [type_pp]: the pretty-printed TYPE of the elaborated term. For a name
+     ([as_type:false]) this is its full inferred signature (binder types
+     filled), which is what binder recovery reads. *)
 let elaborate_in_env ~as_type (text : string) : string * string =
   let ce = Procq.parse_string Procq.Constr.lconstr text in
   let env = Global.env () in
@@ -44,8 +46,12 @@ let elaborate_in_env ~as_type (text : string) : string * string =
       with _ -> ""
     else ""
   in
-  let pp = Pp.string_of_ppcmds (Printer.pr_econstr_env env sigma ec) in
-  (sort, pp)
+  let type_pp =
+    try Pp.string_of_ppcmds
+          (Printer.pr_econstr_env env sigma (Retyping.get_type_of env sigma ec))
+    with _ -> ""
+  in
+  (sort, type_pp)
 
 let elaborate ~token ~st ~as_type text =
   State.in_state ~token ~st ~f:(elaborate_in_env ~as_type) text
