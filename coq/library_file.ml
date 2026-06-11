@@ -122,15 +122,26 @@ let toc dps : Entry.t list =
         res := { name; typ; file } :: !res
       else ()
     in
-    (* We do nothing for inductives, note this is called both on constructors
-       and inductives, with the name and type *)
+    (* Called on both inductive *types* and their constructors. We emit the
+       type (`IndRef`) under its fully-qualified name — Coq's library TOC
+       drops bare type names otherwise, but ground-up translation needs to
+       locate an inductive (e.g. `string`) by name — and constructors under
+       their short qualid (rocq2lean fork addition). *)
     let fn_i (gref : Names.GlobRef.t) (typ : Constr.t) =
-      match constructor_info gref with
-      | None -> ()
-      | Some (ind_dp, name) ->
+      match gref with
+      | Names.GlobRef.IndRef ind ->
+        let ind_dp = Names.(MutInd.modpath (fst ind) |> ModPath.dp) in
         if belongs_to_lib dps ind_dp then
+          let name = Names.MutInd.to_string (fst ind) in
           let file = find_v_file ind_dp in
           res := { name; typ; file } :: !res
+      | _ -> (
+        match constructor_info gref with
+        | None -> ()
+        | Some (ind_dp, name) ->
+          if belongs_to_lib dps ind_dp then
+            let file = find_v_file ind_dp in
+            res := { name; typ; file } :: !res)
     in
     obj_action fn_c fn_i
   in
