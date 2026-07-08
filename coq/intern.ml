@@ -20,6 +20,24 @@ let intern_in_env ~as_type (text : string) : t =
 let of_string ~token ~st ~as_type text =
   State.in_state ~token ~st ~f:(intern_in_env ~as_type) text
 
+(* rocq2lean fork: dump the CANONICAL-STRUCTURE resolution table as
+   (projection, value-pattern, solution) name triples — Coq's OWN resolved
+   canonical instances (e.g. projection [pred_sort], value [pred _], solution
+   [predPredType]). This is the elaboration-metadata sidecar the translator uses
+   to supply the instance Lean cannot infer, obtained by CALLING Coq's canonical
+   DB (no pretyper fork). Runs in state [st]. *)
+let canonical_in_env () : (string * string * string) list =
+  let pr_gref g = Pp.string_of_ppcmds (Printer.pr_global g) in
+  let pr_val v = Pp.string_of_ppcmds (Structures.ValuePattern.print v) in
+  List.map
+    (fun (e : Structures.CSTable.entry) ->
+      let open Structures.CSTable in
+      (pr_gref e.projection, pr_val e.value, pr_gref e.solution))
+    (Structures.CSTable.entries ())
+
+let canonical ~token ~st =
+  State.in_state ~token ~st ~f:(fun () -> canonical_in_env ()) ()
+
 (* Intern *and* pretype (type inference): resolves notations/names/scopes AND
    fills inferred holes (untyped binders, implicit args). Returns:
    - [sort]: the sort of the elaborated TERM-as-type ("Prop"/"Set"/"Type", or

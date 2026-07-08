@@ -32,3 +32,11 @@ val elaborate :
   -> as_type:bool
   -> string
   -> (string * string * string, Loc.t) Protect.E.t
+
+(** [canonical ~st] dumps the canonical-structure resolution table in state
+    [st] as (projection, value-pattern, solution) name triples -- Coq's own
+    resolved canonical instances (the elaboration-metadata sidecar). *)
+val canonical :
+     token:Limits.Token.t
+  -> st:State.t
+  -> ((string * string * string) list, Loc.t) Protect.E.t

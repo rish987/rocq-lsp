@@ -237,6 +237,14 @@ val elaborate :
   -> unit
   -> (string * string * string) Run_result.t R.t
 
+(** [canonical ~st] dumps the canonical-structure table at state [st] as
+    (projection, value-pattern, solution) name triples. *)
+val canonical :
+     token:Coq.Limits.Token.t
+  -> st:State.t
+  -> unit
+  -> (string * string * string) list Run_result.t R.t
+
 module Proof_info : sig
   type t =
     { name : string  (** The name of the current proof *)

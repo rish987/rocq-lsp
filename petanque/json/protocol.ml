@@ -547,6 +547,33 @@ module PetElaborate = struct
   end
 end
 
+(* canonical RPC (rocq2lean fork): the canonical-structure resolution table
+   at [st] as (projection, value-pattern, solution) name triples *)
+module PetCanonical = struct
+  let method_ = "petanque/canonical"
+
+  module Params = struct
+    type t = { st : int } [@@deriving yojson]
+  end
+
+  module Response = struct
+    type t = (string * string * string) list Run_result.t [@@deriving yojson]
+  end
+
+  module Handler = struct
+    module Params = struct
+      type t = { st : State.t } [@@deriving yojson]
+    end
+
+    module Response = struct
+      type t = (string * string * string) list Run_result.t [@@deriving yojson]
+    end
+
+    let handler =
+      HType.Immediate (fun ~token { Params.st } -> Agent.canonical ~token ~st ())
+  end
+end
+
 (* ast_at_pos RPC *)
 module AstAtPos = struct
   let method_ = "petanque/ast_at_pos"
