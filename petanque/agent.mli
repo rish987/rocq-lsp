@@ -245,6 +245,16 @@ val canonical :
   -> unit
   -> (string * string * string) list Run_result.t R.t
 
+(** [implicit_mask ~st ~name] returns Coq's computed implicit-argument mask for
+    the global [name] at state [st] as a per-position classification code
+    (0 = explicit, 1 = implicit-rigid, 2 = implicit-flex-only, 3 = manual). *)
+val implicit_mask :
+     token:Coq.Limits.Token.t
+  -> st:State.t
+  -> name:string
+  -> unit
+  -> int list Run_result.t R.t
+
 module Proof_info : sig
   type t =
     { name : string  (** The name of the current proof *)

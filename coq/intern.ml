@@ -81,3 +81,39 @@ let elaborate_in_env ~as_type (text : string) : string * string * string =
 
 let elaborate ~token ~st ~as_type text =
   State.in_state ~token ~st ~f:(elaborate_in_env ~as_type) text
+
+(* rocq2lean fork: Coq's COMPUTED implicit-argument mask for a global [name], as
+   a per-position classification code. For a section-discharged constant this
+   reflects the implicitness Coq actually DECIDED (Set Implicit Arguments +
+   inference), including the discharged section vars generalized leftmost — the
+   authoritative source the translator uses instead of re-deriving implicitness
+   heuristically. Per position:
+     0 = EXPLICIT (not implicit);
+     1 = implicit, RIGID path (DepRigid / DepFlexAndRigid) — inferable by
+         structural unification, so LEAN can infer it too (emit `{x}`);
+     2 = implicit, FLEX-only path (DepFlex) — inferable only along a collapsible
+         path (`x` in `(P x)`), i.e. the higher-order / canonical-structure case
+         Lean's unification CANNOT replicate → keep EXPLICIT + re-apply;
+     3 = implicit, MANUAL (`Arguments`-declared; no inference explanation).
+   Uses the FIRST (default) implicits mode; [[]] if the name doesn't resolve or
+   has no implicits. Runs in state [st] (so [Nametab]/[Impargs] see the same
+   environment). *)
+let implicit_code (s : Impargs.implicit_status) : int =
+  match s with
+  | None -> 0
+  | Some info ->
+    (match info.Impargs.impl_expl with
+     | Impargs.DepRigid _ | Impargs.DepFlexAndRigid _ -> 1
+     | Impargs.DepFlex _ -> 2
+     | Impargs.Manual -> 3)
+
+let implicit_mask_in_env (name : string) : int list =
+  try
+    let gref = Nametab.locate (Libnames.qualid_of_string name) in
+    match Impargs.implicits_of_global gref with
+    | (_, statuses) :: _ -> List.map implicit_code statuses
+    | [] -> []
+  with _ -> []
+
+let implicit_mask ~token ~st name =
+  State.in_state ~token ~st ~f:implicit_mask_in_env name

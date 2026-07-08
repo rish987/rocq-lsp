@@ -574,6 +574,42 @@ module PetCanonical = struct
   end
 end
 
+(* implicit_mask RPC (rocq2lean fork): Coq's computed implicit-argument mask for
+   a global [name] at [st], a per-position bool list (true = implicit) *)
+module PetImplicitMask = struct
+  let method_ = "petanque/implicit_mask"
+
+  module Params = struct
+    type t =
+      { st : int
+      ; name : string
+      }
+    [@@deriving yojson]
+  end
+
+  module Response = struct
+    type t = int list Run_result.t [@@deriving yojson]
+  end
+
+  module Handler = struct
+    module Params = struct
+      type t =
+        { st : State.t
+        ; name : string
+        }
+      [@@deriving yojson]
+    end
+
+    module Response = struct
+      type t = int list Run_result.t [@@deriving yojson]
+    end
+
+    let handler =
+      HType.Immediate
+        (fun ~token { Params.st; name } -> Agent.implicit_mask ~token ~st ~name ())
+  end
+end
+
 (* ast_at_pos RPC *)
 module AstAtPos = struct
   let method_ = "petanque/ast_at_pos"

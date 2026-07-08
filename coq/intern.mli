@@ -40,3 +40,15 @@ val canonical :
      token:Limits.Token.t
   -> st:State.t
   -> ((string * string * string) list, Loc.t) Protect.E.t
+
+(** [implicit_mask ~st name] returns Coq's COMPUTED implicit-argument mask for
+    the global [name] in state [st] as a per-position classification code
+    (0 = explicit, 1 = implicit-rigid, 2 = implicit-flex-only, 3 = manual) --
+    the implicitness Coq decided for a section-discharged constant, the
+    authoritative source for the translator. [[]] if [name] doesn't resolve or
+    has no implicits. *)
+val implicit_mask :
+     token:Limits.Token.t
+  -> st:State.t
+  -> string
+  -> (int list, Loc.t) Protect.E.t

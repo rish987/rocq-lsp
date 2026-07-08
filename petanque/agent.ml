@@ -417,6 +417,12 @@ let canonical ~token ~st () :
    simple_run_result es)
   |> protect_to_result
 
+let implicit_mask ~token ~st ~name () : int list Run_result.t R.t =
+  (let open Coq.Protect.E.O in
+   let+ m = Coq.Intern.implicit_mask ~token ~st name in
+   simple_run_result m)
+  |> protect_to_result
+
 let ast_at_pos ~doc ~point () =
   match Fleche.Info.(LC.node ~doc ~point Exact) with
   | Some { Fleche.Doc.Node.ast; _ } ->

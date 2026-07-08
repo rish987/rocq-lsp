@@ -101,6 +101,8 @@ let handle_request ~(do_handle : 'a handle) ~unhandled ~token ~method_ ~params =
     do_handle ~token (do_request (module PetElaborate) ~params)
   | s when String.equal PetCanonical.method_ s ->
     do_handle ~token (do_request (module PetCanonical) ~params)
+  | s when String.equal PetImplicitMask.method_ s ->
+    do_handle ~token (do_request (module PetImplicitMask) ~params)
   | s when String.equal AstAtPos.method_ s ->
     do_handle ~token (do_request (module AstAtPos) ~params)
   | s when String.equal ProofInfo.method_ s ->
