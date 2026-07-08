@@ -31,4 +31,4 @@ val elaborate :
   -> st:State.t
   -> as_type:bool
   -> string
-  -> (string * string, Loc.t) Protect.E.t
+  -> (string * string * string, Loc.t) Protect.E.t

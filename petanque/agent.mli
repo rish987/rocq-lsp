@@ -235,7 +235,7 @@ val elaborate :
   -> text:string
   -> as_type:bool
   -> unit
-  -> (string * string) Run_result.t R.t
+  -> (string * string * string) Run_result.t R.t
 
 module Proof_info : sig
   type t =

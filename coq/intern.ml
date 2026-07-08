@@ -28,7 +28,7 @@ let of_string ~token ~st ~as_type text =
    - [type_pp]: the pretty-printed TYPE of the elaborated term. For a name
      ([as_type:false]) this is its full inferred signature (binder types
      filled), which is what binder recovery reads. *)
-let elaborate_in_env ~as_type (text : string) : string * string =
+let elaborate_in_env ~as_type (text : string) : string * string * string =
   let ce = Procq.parse_string Procq.Constr.lconstr text in
   let env = Global.env () in
   let sigma0 = Evd.from_env env in
@@ -51,7 +51,15 @@ let elaborate_in_env ~as_type (text : string) : string * string =
           (Printer.pr_econstr_env env sigma (Retyping.get_type_of env sigma ec))
     with _ -> ""
   in
-  (sort, type_pp)
+  (* The fully ELABORATED term itself (canonical structures / implicit args /
+     coercions all resolved) — `@mem T (predPredType T) A` for `mem A`. Lets the
+     rocq2lean translator render Coq's resolved form instead of reimplementing
+     canonical-structure inference. *)
+  let term_pp =
+    try Pp.string_of_ppcmds (Printer.pr_econstr_env env sigma ec)
+    with _ -> ""
+  in
+  (sort, type_pp, term_pp)
 
 let elaborate ~token ~st ~as_type text =
   State.in_state ~token ~st ~f:(elaborate_in_env ~as_type) text

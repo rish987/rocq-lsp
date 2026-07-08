@@ -523,7 +523,7 @@ module PetElaborate = struct
   end
 
   module Response = struct
-    type t = (string * string) Run_result.t [@@deriving yojson]
+    type t = (string * string * string) Run_result.t [@@deriving yojson]
   end
 
   module Handler = struct
@@ -537,7 +537,7 @@ module PetElaborate = struct
     end
 
     module Response = struct
-      type t = (string * string) Run_result.t [@@deriving yojson]
+      type t = (string * string * string) Run_result.t [@@deriving yojson]
     end
 
     let handler =
