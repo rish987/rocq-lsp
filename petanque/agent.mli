@@ -255,6 +255,17 @@ val implicit_mask :
   -> unit
   -> int list Run_result.t R.t
 
+(** [coercion_sites ~st ~text ~as_type] returns the coercion-insertion sites in
+    [text] as [(bp, ep, coe)] — the byte span of the coerced subterm and the
+    coercion function's name. *)
+val coercion_sites :
+     token:Coq.Limits.Token.t
+  -> st:State.t
+  -> text:string
+  -> as_type:bool
+  -> unit
+  -> (int * int * string) list Run_result.t R.t
+
 module Proof_info : sig
   type t =
     { name : string  (** The name of the current proof *)

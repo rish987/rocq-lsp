@@ -423,6 +423,13 @@ let implicit_mask ~token ~st ~name () : int list Run_result.t R.t =
    simple_run_result m)
   |> protect_to_result
 
+let coercion_sites ~token ~st ~text ~as_type () :
+    (int * int * string) list Run_result.t R.t =
+  (let open Coq.Protect.E.O in
+   let+ s = Coq.Intern.coercion_sites ~token ~st ~as_type text in
+   simple_run_result s)
+  |> protect_to_result
+
 let ast_at_pos ~doc ~point () =
   match Fleche.Info.(LC.node ~doc ~point Exact) with
   | Some { Fleche.Doc.Node.ast; _ } ->

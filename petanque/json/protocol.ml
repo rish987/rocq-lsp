@@ -547,6 +547,46 @@ module PetElaborate = struct
   end
 end
 
+(* coercion_sites RPC (rocq2lean fork): the coercion-insertion sites in [text]
+   as (bp, ep, coercion-name) triples — the byte span of the coerced subterm and
+   the coercion function's name. *)
+module PetCoercionSites = struct
+  let method_ = "petanque/coercion_sites"
+
+  module Params = struct
+    type t =
+      { st : int
+      ; text : string
+      ; as_type : bool [@default true]
+      }
+    [@@deriving yojson]
+  end
+
+  module Response = struct
+    type t = (int * int * string) list Run_result.t [@@deriving yojson]
+  end
+
+  module Handler = struct
+    module Params = struct
+      type t =
+        { st : State.t
+        ; text : string
+        ; as_type : bool [@default true]
+        }
+      [@@deriving yojson]
+    end
+
+    module Response = struct
+      type t = (int * int * string) list Run_result.t [@@deriving yojson]
+    end
+
+    let handler =
+      HType.Immediate
+        (fun ~token { Params.st; text; as_type } ->
+          Agent.coercion_sites ~token ~st ~text ~as_type ())
+  end
+end
+
 (* canonical RPC (rocq2lean fork): the canonical-structure resolution table
    at [st] as (projection, value-pattern, solution) name triples *)
 module PetCanonical = struct

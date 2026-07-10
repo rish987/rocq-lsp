@@ -54,6 +54,9 @@ let elaborate_in_env ~as_type (text : string) : string * string * string =
     if as_type then Pretyping.IsType else Pretyping.WithoutTypeConstraint
   in
   let sigma, ec = Constrintern.interp_open_constr ~expected_type:tc env sigma0 ce in
+  (* Drain any coercion sites recorded during this pretyping so they don't leak
+     into a later `coercion_sites` query. *)
+  ignore (Coercion.take_coercion_sites ());
   let sort =
     if as_type then
       try
@@ -81,6 +84,33 @@ let elaborate_in_env ~as_type (text : string) : string * string * string =
 
 let elaborate ~token ~st ~as_type text =
   State.in_state ~token ~st ~f:(elaborate_in_env ~as_type) text
+
+(* rocq2lean fork: the coercion-insertion sites for [text], as [(bp, ep, coe)]
+   where [(bp, ep)] is the BYTE span (in [text]) of the coerced subterm and [coe]
+   the coercion function's name. Pretypes [text] (coercions inserted + recorded by
+   the patched [Coercion]) then drains [Coercion.take_coercion_sites]. Sites with
+   no source loc are dropped (synthetic). Lets the translator splice the coercion
+   explicitly instead of relying on Lean's [Coe] search. *)
+let coercion_sites_in_env ~as_type (text : string) : (int * int * string) list =
+  let ce = Procq.parse_string Procq.Constr.lconstr text in
+  let env = Global.env () in
+  let sigma0 = Evd.from_env env in
+  let tc =
+    if as_type then Pretyping.IsType else Pretyping.WithoutTypeConstraint
+  in
+  ignore (Coercion.take_coercion_sites ());  (* clear any stale sites *)
+  let _sigma, _ec = Constrintern.interp_open_constr ~expected_type:tc env sigma0 ce in
+  List.filter_map
+    (fun (loc, gref) ->
+      match loc with
+      | Some l ->
+        let b, e = Loc.unloc l in
+        Some (b, e, Pp.string_of_ppcmds (Printer.pr_global gref))
+      | None -> None)
+    (Coercion.take_coercion_sites ())
+
+let coercion_sites ~token ~st ~as_type text =
+  State.in_state ~token ~st ~f:(coercion_sites_in_env ~as_type) text
 
 (* rocq2lean fork: Coq's COMPUTED implicit-argument mask for a global [name], as
    a per-position classification code. For a section-discharged constant this

@@ -33,6 +33,16 @@ val elaborate :
   -> string
   -> (string * string * string, Loc.t) Protect.E.t
 
+(** [coercion_sites ~st ~as_type text] pretypes [text] and returns the
+    coercion-insertion sites as [(bp, ep, coe)] triples: the byte span of the
+    coerced subterm in [text] and the coercion function's name. *)
+val coercion_sites :
+     token:Limits.Token.t
+  -> st:State.t
+  -> as_type:bool
+  -> string
+  -> ((int * int * string) list, Loc.t) Protect.E.t
+
 (** [canonical ~st] dumps the canonical-structure resolution table in state
     [st] as (projection, value-pattern, solution) name triples -- Coq's own
     resolved canonical instances (the elaboration-metadata sidecar). *)
