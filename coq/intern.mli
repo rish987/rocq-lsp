@@ -21,17 +21,24 @@ val of_string :
   -> (t, Loc.t) Protect.E.t
 
 (** [elaborate ~st ~as_type text] interns *and* pretypes [text] in state [st],
-    returning [(sort, type_pp)]: the sort of the elaborated term-as-type
-    (["Prop"]/["Set"]/["Type"], or [""] when [as_type] is false or
-    undeterminable), and the pretty-printed *type* of the elaborated term.
-    For a name ([as_type:false]) the latter is its full inferred signature
-    (binder types filled), used for binder recovery. *)
+    returning [(sort, type_pp, term_pp, type_glob)]: the sort of the elaborated
+    term-as-type (["Prop"]/["Set"]/["Type"], or [""] when [as_type] is false or
+    undeterminable), the pretty-printed *type* of the elaborated term, the
+    pretty-printed elaborated term itself, and the DETYPED [glob_constr] of that
+    type. For a name ([as_type:false]) the type is its full inferred signature
+    (binder types filled), used for binder recovery.
+
+    [type_glob] is the STRUCTURED form of [type_pp], for consumers that must not
+    re-parse a printed Rocq term: the printer emits the nametab's shortest name
+    and re-applies notations, whereas the glob carries kernames and has no
+    notation layer. Detyped under [Flags.raw_print], matching the shape the
+    compile-time [detyped_type_globs] sidecar emits. *)
 val elaborate :
      token:Limits.Token.t
   -> st:State.t
   -> as_type:bool
   -> string
-  -> (string * string * string, Loc.t) Protect.E.t
+  -> (string * string * string * t option, Loc.t) Protect.E.t
 
 (** [coercion_sites ~st ~as_type text] pretypes [text] and returns the
     coercion-insertion sites as [(bp, ep, coe)] triples: the byte span of the

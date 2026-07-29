@@ -509,7 +509,11 @@ module PetIntern = struct
   end
 end
 
-(* elaborate RPC (rocq2lean fork): (sort, pretty-printed elaborated type) *)
+(* elaborate RPC (rocq2lean fork): (sort, pretty-printed elaborated type,
+   pretty-printed elaborated term, DETYPED glob of the type). The 4th component
+   is the structured twin of the 2nd: consumers that need the type's STRUCTURE
+   (binder names/arity/types) read the glob instead of re-parsing the printout,
+   which loses kernames (shortest-name printing) and re-applies notations. *)
 module PetElaborate = struct
   let method_ = "petanque/elaborate"
 
@@ -523,7 +527,8 @@ module PetElaborate = struct
   end
 
   module Response = struct
-    type t = (string * string * string) Run_result.t [@@deriving yojson]
+    type t = (string * string * string * Glob.t option) Run_result.t
+      [@@deriving yojson]
   end
 
   module Handler = struct
@@ -537,7 +542,8 @@ module PetElaborate = struct
     end
 
     module Response = struct
-      type t = (string * string * string) Run_result.t [@@deriving yojson]
+      type t = (string * string * string * Glob.t option) Run_result.t
+      [@@deriving yojson]
     end
 
     let handler =

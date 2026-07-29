@@ -45,8 +45,19 @@ let canonical ~token ~st =
      proposition?";
    - [type_pp]: the pretty-printed TYPE of the elaborated term. For a name
      ([as_type:false]) this is its full inferred signature (binder types
-     filled), which is what binder recovery reads. *)
-let elaborate_in_env ~as_type (text : string) : string * string * string =
+     filled), which is what binder recovery reads;
+   - [type_glob]: the DETYPED [glob_constr] of that same type -- the structured
+     twin of [type_pp]. The printed form is lossy in exactly the two ways the
+     rocq2lean translator cannot tolerate: the printer emits the nametab's
+     SHORTEST name (so [nat] is unresolvable and indistinguishable from a
+     library's own [nat]) and it RE-APPLIES notations (so [exists f g, P] comes
+     back as an [ex] application with no leading binders). A glob carries
+     kernames by construction and has no notation layer, so a consumer reads
+     structure directly instead of re-parsing a string. Detyped under
+     [Flags.raw_print] so no notation/implicit-argument shortening is applied,
+     matching the [detyped_type_globs] sidecar the compile driver emits. *)
+let elaborate_in_env ~as_type (text : string) :
+    string * string * string * t option =
   let ce = Procq.parse_string Procq.Constr.lconstr text in
   let env = Global.env () in
   let sigma0 = Evd.from_env env in
@@ -67,10 +78,23 @@ let elaborate_in_env ~as_type (text : string) : string * string * string =
       with _ -> ""
     else ""
   in
+  let ty = try Some (Retyping.get_type_of env sigma ec) with _ -> None in
   let type_pp =
-    try Pp.string_of_ppcmds
-          (Printer.pr_econstr_env env sigma (Retyping.get_type_of env sigma ec))
-    with _ -> ""
+    match ty with
+    | Some ty -> (
+      try Pp.string_of_ppcmds (Printer.pr_econstr_env env sigma ty) with _ -> "")
+    | None -> ""
+  in
+  let type_glob =
+    match ty with
+    | Some ty -> (
+      try
+        Some
+          (Flags.with_option Flags.raw_print
+             (Detyping.detype Detyping.Now env sigma)
+             ty)
+      with _ -> None)
+    | None -> None
   in
   (* The fully ELABORATED term itself (canonical structures / implicit args /
      coercions all resolved) — `@mem T (predPredType T) A` for `mem A`. Lets the
@@ -80,7 +104,7 @@ let elaborate_in_env ~as_type (text : string) : string * string * string =
     try Pp.string_of_ppcmds (Printer.pr_econstr_env env sigma ec)
     with _ -> ""
   in
-  (sort, type_pp, term_pp)
+  (sort, type_pp, term_pp, type_glob)
 
 let elaborate ~token ~st ~as_type text =
   State.in_state ~token ~st ~f:(elaborate_in_env ~as_type) text

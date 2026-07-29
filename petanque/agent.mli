@@ -226,16 +226,18 @@ val intern :
   -> Coq.Intern.t option Run_result.t R.t
 
 (** [elaborate ~st ~text ~as_type] interns and pretypes [text] at state [st],
-    returning [(sort, pretty-printed elaborated term)]. The sort
+    returning [(sort, type_pp, term_pp, type_glob)]. The sort
     (["Prop"]/["Set"]/["Type"]/[""]) answers "is this a proposition?"; the
-    printed term carries inferred binder types. *)
+    printed type carries inferred binder types; [type_glob] is that same type
+    DETYPED to a [glob_constr] (kernames, no notation layer) so a consumer never
+    has to re-parse the printed form. *)
 val elaborate :
      token:Coq.Limits.Token.t
   -> st:State.t
   -> text:string
   -> as_type:bool
   -> unit
-  -> (string * string * string) Run_result.t R.t
+  -> (string * string * string * Coq.Intern.t option) Run_result.t R.t
 
 (** [canonical ~st] dumps the canonical-structure table at state [st] as
     (projection, value-pattern, solution) name triples. *)
